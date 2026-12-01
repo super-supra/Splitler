@@ -121,13 +121,13 @@ export function ExpenseForm({ group, existing, draft, onVoice, onClose }: {
       <div className="space-y-5">
         {onVoice && !existing && !draft && (
           <button type="button" onClick={onVoice}
-            className="flex w-full items-center gap-3 rounded-2xl bg-gradient-to-r from-accent to-fuchsia-500 p-3 text-left text-white shadow-lg shadow-accent/25 transition active:scale-[.99]">
-            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-accent"><Icon name="mic" size={22} /></span>
+            className="flex w-full items-center gap-3 rounded-card bg-surface-2 p-3 text-left ring-1 ring-line transition-colors hover:bg-surface-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-on-accent"><Icon name="mic" size={18} /></span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[15px] font-bold leading-tight">Just say it</span>
-              <span className="block text-xs text-white/80">Tell us the total and who shared it. We’ll do the maths.</span>
+              <span className="block text-sm font-medium leading-tight">Just say it</span>
+              <span className="block text-xs text-muted">Tell us the total and who shared it. We’ll do the maths.</span>
             </span>
-            <Icon name="arrow" size={18} className="shrink-0 text-white/80" />
+            <Icon name="arrow" size={18} className="shrink-0 text-muted" />
           </button>
         )}
         <div className="pt-2 text-center">
@@ -136,7 +136,7 @@ export function ExpenseForm({ group, existing, draft, onVoice, onClose }: {
             placeholder="What was it for?" aria-label="Description" value={desc} onChange={(e) => setDesc(e.target.value)} />
         </div>
 
-        <div className="space-y-4 rounded-2xl bg-surface-2/50 p-4">
+        <div className="space-y-4 rounded-card bg-surface-2/50 p-4">
           <div>
             <span className={labelCls}>Paid by</span>
             <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 py-0.5">
@@ -151,9 +151,9 @@ export function ExpenseForm({ group, existing, draft, onVoice, onClose }: {
             <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 py-0.5">
               {CATEGORIES.map((c) => (
                 <button key={c.id} type="button" aria-pressed={category === c.id} onClick={() => setCategory(c.id)}
-                  className={`flex shrink-0 items-center gap-1.5 rounded-full py-1 pl-1 pr-3 text-sm font-medium transition-colors ${
-                    category === c.id ? 'bg-accent/20 text-white ring-1 ring-accent' : 'bg-surface-2 text-muted hover:text-white'}`}>
-                  <span className={`grid size-6 place-items-center rounded-full ${c.tint}`}><Icon name={c.icon} size={14} /></span>
+                  className={`flex shrink-0 items-center gap-2 rounded-control py-1 pl-1 pr-3 text-sm font-medium transition-colors ${
+                    category === c.id ? 'bg-accent/20 text-fg ring-1 ring-accent' : 'bg-surface-2 text-muted hover:text-fg'}`}>
+                  <span className={`grid size-6 place-items-center rounded-full ${c.tint}`}><Icon name={c.icon} size={16} /></span>
                   {c.id}
                 </button>
               ))}
@@ -168,28 +168,28 @@ export function ExpenseForm({ group, existing, draft, onVoice, onClose }: {
         <div>
           <div className="mb-2 flex items-center justify-between">
             <span className={`${labelCls} !mb-0`}>Split</span>
-            <button type="button" className="text-xs font-semibold text-accent"
+            <button type="button" className="text-xs font-medium text-accent"
               onClick={() => setIncluded(Object.fromEntries(group.members.map((m) => [m.id, !allOn])))}>
               {allOn ? 'Clear all' : 'Select all'}
             </button>
           </div>
           <Segmented value={type} options={TYPES} onChange={setType} className="mb-3" />
-          <ul className="overflow-hidden rounded-2xl bg-surface-2/50">
+          <ul className="overflow-hidden rounded-card bg-surface-2/50">
             {group.members.map((m) => {
               const on = !!included[m.id]
               return (
-                <li key={m.id} className="flex items-center gap-3 border-b border-line px-3 py-2.5 last:border-0">
+                <li key={m.id} className="flex items-center gap-3 border-b border-dashed border-line px-3 py-3 last:border-0">
                   <button type="button" role="checkbox" aria-checked={on} onClick={() => toggle(m.id)}
                     className="flex min-w-0 flex-1 items-center gap-3 text-left">
                     <span className={`grid size-5 shrink-0 place-items-center rounded-md border-2 transition-colors ${
-                      on ? 'border-accent bg-accent text-white' : 'border-surface-3'}`}>
-                      {on && <Icon name="check" size={12} strokeWidth={3} />}
+                      on ? 'border-accent bg-accent text-on-accent' : 'border-surface-3'}`}>
+                      {on && <Icon name="check" size={16} strokeWidth={3} />}
                     </span>
                     <Avatar id={m.id} name={m.name} size="sm" className={on ? '' : 'opacity-40'} />
                     <span className={`truncate text-sm font-medium ${on ? '' : 'text-muted'}`}>{m.name}</span>
                   </button>
                   {type !== 'equal' && on && (
-                    <input className={`${inputCls} !w-20 !rounded-lg !px-2.5 !py-1.5 text-right text-sm`} inputMode="decimal"
+                    <input className={`${inputCls} !w-20 !rounded-lg !px-3 !py-2 text-right text-sm`} inputMode="decimal"
                       aria-label={`${m.name} ${type}`}
                       placeholder={type === 'percent' ? '%' : type === 'shares' ? '1' : '0.00'}
                       value={vals[m.id] ?? ''} onChange={(e) => setVals({ ...vals, [m.id]: e.target.value })} />
@@ -201,7 +201,7 @@ export function ExpenseForm({ group, existing, draft, onVoice, onClose }: {
               )
             })}
           </ul>
-          {remaining && <p className="mt-2 text-right text-xs font-semibold text-warn">{remaining}</p>}
+          {remaining && <p className="mt-2 text-right text-xs font-medium text-warn">{remaining}</p>}
         </div>
 
         <ErrorText>{error}</ErrorText>

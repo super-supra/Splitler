@@ -22,3 +22,9 @@ Without `KV_REST_API_URL` / `KV_REST_API_TOKEN`, data lives in memory and resets
 2. Storage tab -> add **Upstash Redis** from the Marketplace; it sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
 3. Settings -> Environment Variables: set `ADMIN_PASSWORD` and `SESSION_SECRET` (`openssl rand -hex 32`).
 4. Redeploy. Open the site, sign in with the admin password, create a group, share the link.
+
+## Credits
+
+The visual pass (tokens, spacing, type, colour, shapes, motion) follows the process in
+[unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)),
+licensed CC BY 4.0.

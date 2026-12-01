@@ -51,27 +51,27 @@ export function GroupView({ group }: { group: Group }) {
   return (
     <div>
       <header>
-        <h1 className="text-3xl font-extrabold tracking-tight">{group.name}</h1>
+        <h1 className="text-3xl font-medium">{group.name}</h1>
         <div className="mt-3 flex items-center gap-3">
           <AvatarStack people={group.members} />
           <span className="text-sm text-muted">{group.members.length} people · {money(total)} spent</span>
         </div>
         {spending && me ? (
           <div className="mt-5">
-            <p className="text-[15px] text-muted">
-              Your share <b className="text-2xl font-extrabold tabular-nums text-white">{money(spending.shares[me] ?? 0)}</b> of {money(spending.total)}
+            <p className="text-sm text-muted">
+              Your share <b className="text-2xl font-medium tabular-nums text-fg">{money(spending.shares[me] ?? 0)}</b> of {money(spending.total)}
             </p>
             <p className="mt-1 text-sm text-pos">Everyone is settled up ✨</p>
           </div>
-        ) : mine === 0 && <p className="mt-5 font-semibold">You’re all settled up ✨</p>}
+        ) : mine === 0 && <p className="mt-5 font-medium">You’re all settled up ✨</p>}
         {me && mine !== null && mine !== 0 && (
           <div className="mt-5">
             <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
-              className="flex items-center gap-2 text-left text-[15px] text-muted">
+              className="flex items-center gap-2 text-left text-sm text-muted">
               {mine > 0 ? 'You get back' : 'You have to pay'}
-              <b className={`text-2xl font-extrabold tabular-nums ${mine > 0 ? 'text-pos' : 'text-neg'}`}>{money(Math.abs(mine))}</b>
-              <span className="grid size-7 place-items-center rounded-full bg-surface-2 text-white">
-                <Icon name="back" size={14} className={`transition-transform ${open ? 'rotate-90' : '-rotate-90'}`} />
+              <b className={`text-2xl font-medium tabular-nums ${mine > 0 ? 'text-pos' : 'text-neg'}`}>{money(Math.abs(mine))}</b>
+              <span className="grid size-7 place-items-center rounded-full bg-surface-2 text-fg">
+                <Icon name="back" size={16} className={`transition-transform ${open ? 'rotate-90' : '-rotate-90'}`} />
               </span>
             </button>
             <Collapse open={open}>

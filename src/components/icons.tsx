@@ -28,9 +28,9 @@ const paths = {
 
 export type IconName = keyof typeof paths
 
-export function Icon({ name, size = 20, ...p }: { name: IconName; size?: number } & SVGProps<SVGSVGElement>) {
+export function Icon({ name, size = 18, ...p }: { name: IconName; size?: number } & SVGProps<SVGSVGElement>) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}
       strokeLinecap="round" strokeLinejoin="round" aria-hidden {...p}>
       <path d={paths[name]} />
     </svg>

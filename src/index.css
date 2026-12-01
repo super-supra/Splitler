@@ -1,29 +1,56 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --color-bg: #0b0b0f;
-  --color-surface: #16161d;
-  --color-surface-2: #22222c;
-  --color-surface-3: #2c2c38;
-  --color-line: rgb(255 255 255 / 0.07);
-  --color-muted: #8b8b99;
-  --color-accent: #6c7cff;
-  --color-accent-hover: #8290ff;
-  --color-pos: #3ddc97;
-  --color-neg: #ff5c6c;
-  --color-warn: #ffb547;
+  --font-sans: "Figtree", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* warm graphite ramp: surfaces stay neutral, the warmth is a slight tint */
+  --color-bg: #161513;
+  --color-surface: #1c1a18;
+  --color-surface-2: #262421;
+  --color-surface-3: #302d29;
+  --color-line: rgb(239 233 222 / 0.1);
+  --color-fg: #efe9de;
+  --color-fg-2: #aaa398;
+  --color-muted: #8a847a;
+
+  /* one accent, used for the primary action and selection */
+  --color-accent: #e5a24d;
+  --color-accent-hover: #efb766;
+  --color-on-accent: #1c1407;
+
+  --color-pos: #4cc38a;
+  --color-neg: #e5484d;
+  --color-warn: #e5b04a;
+
+  /* person tones: muted, white text stays readable */
+  --color-tone-1: #8f5a6e;
+  --color-tone-2: #4f7396;
+  --color-tone-3: #4f7f65;
+  --color-tone-4: #8c6532;
+  --color-tone-5: #7b62a3;
+  --color-tone-6: #3f8087;
+  --color-tone-7: #a0605a;
+  --color-tone-8: #6b7c3d;
+
+  /* radius by size: controls, cards, panels */
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-panel: 20px;
+
+  /* one easing curve everywhere */
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 150ms;
 }
 
 :root { color-scheme: dark; }
-body { @apply bg-bg font-sans text-white antialiased; -webkit-tap-highlight-color: transparent; }
+body { @apply bg-bg font-sans text-fg antialiased; -webkit-tap-highlight-color: transparent; }
 input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.5; }
 
 @keyframes sheet-in { from { transform: translateY(24px); opacity: 0 } to { transform: none; opacity: 1 } }
 @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
 @keyframes shimmer { 0% { background-position: -200% 0 } 100% { background-position: 200% 0 } }
-.animate-sheet { animation: sheet-in 220ms cubic-bezier(.2,.8,.2,1) both }
-.animate-fade { animation: fade-in 180ms ease-out both }
+.animate-sheet { animation: sheet-in 300ms cubic-bezier(.22,1,.36,1) both }
+.animate-fade { animation: fade-in 180ms cubic-bezier(.22,1,.36,1) both }
 .skeleton {
   background: linear-gradient(90deg, var(--color-surface) 25%, var(--color-surface-2) 50%, var(--color-surface) 75%);
   background-size: 200% 100%;

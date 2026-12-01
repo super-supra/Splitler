@@ -22,15 +22,15 @@ export function Breakdown({ group, personId, transfers, onSettle }: {
         const pays = t.from === personId
         const other = pays ? t.to : t.from
         let text: ReactNode
-        if (pays) text = <>{personId === me ? 'You pay' : 'Pays'} <b className="text-white">{who(t.to)}</b></>
-        else if (t.from === me) text = <>You pay <b className="text-white">{name(personId)}</b></>
-        else text = <><b className="text-white">{name(t.from)}</b> pays {personId === me ? 'you' : name(personId)}</>
+        if (pays) text = <>{personId === me ? 'You pay' : 'Pays'} <b className="text-fg">{who(t.to)}</b></>
+        else if (t.from === me) text = <>You pay <b className="text-fg">{name(personId)}</b></>
+        else text = <><b className="text-fg">{name(t.from)}</b> pays {personId === me ? 'you' : name(personId)}</>
         return (
-          <li key={`${t.from}-${t.to}`} className="flex items-center gap-3 rounded-xl bg-surface-2/60 px-3 py-2">
+          <li key={`${t.from}-${t.to}`} className="flex items-center gap-3 rounded-control bg-surface-2/60 px-3 py-2">
             <Avatar id={other} name={name(other)} size="sm" />
             <p className="min-w-0 flex-1 break-words text-sm leading-snug text-muted">{text}</p>
-            <span className={`text-sm font-semibold tabular-nums ${pays ? 'text-neg' : 'text-pos'}`}>{money(t.amount)}</span>
-            <Button variant="ghost" className="!bg-surface-3 !px-3 !py-1.5 !text-xs hover:!bg-white/15" onClick={() => onSettle(t)}>Settle</Button>
+            <span className={`text-sm font-medium tabular-nums ${pays ? 'text-neg' : 'text-pos'}`}>{money(t.amount)}</span>
+            <Button variant="ghost" className="!bg-surface-3 !px-3 !py-2 !text-xs hover:!bg-white/15" onClick={() => onSettle(t)}>Settle</Button>
           </li>
         )
       })}

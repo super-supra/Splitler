@@ -19,11 +19,11 @@ function readMe(id: string): string | null {
 function Skeleton() {
   return (
     <div className="mx-auto max-w-xl space-y-4 px-4 pt-6" aria-label="Loading">
-      <div className="skeleton h-10 w-24 rounded-full" />
-      <div className="skeleton h-9 w-2/3 rounded-xl" />
+      <div className="skeleton h-10 w-24 rounded-control" />
+      <div className="skeleton h-9 w-2/3 rounded-control" />
       <div className="skeleton h-5 w-1/2 rounded-lg" />
-      <div className="skeleton mt-6 h-11 rounded-full" />
-      {[0, 1, 2].map((i) => <div key={i} className="skeleton h-16 rounded-2xl" />)}
+      <div className="skeleton mt-6 h-11 rounded-control" />
+      {[0, 1, 2].map((i) => <div key={i} className="skeleton h-16 rounded-card" />)}
     </div>
   )
 }
@@ -50,10 +50,10 @@ export function GroupPage({ id }: { id: string }) {
   if (status === 'notfound' || !group) {
     return (
       <div className="mx-auto flex min-h-dvh max-w-sm flex-col items-center justify-center px-6 text-center">
-        <div className="mb-5 grid size-16 place-items-center rounded-2xl bg-surface text-muted">
+        <div className="mb-5 grid size-16 place-items-center rounded-card bg-surface text-muted">
           <Icon name="ghost" size={30} />
         </div>
-        <h1 className="text-xl font-bold">This group doesn’t exist</h1>
+        <h1 className="text-xl font-medium">This group doesn’t exist</h1>
         <p className="mt-2 text-sm text-muted">It may have been deleted. Ask the admin for a new link.</p>
         {status === 'error' && <p className="mt-3 text-sm text-neg">Couldn’t reach the server.</p>}
       </div>
@@ -79,9 +79,9 @@ export function GroupPage({ id }: { id: string }) {
           <div className="flex items-center gap-2">
             {me && (
               <button onClick={() => setMeId(null)} title="Switch person"
-                className="flex items-center gap-2 rounded-full bg-surface-2 py-1 pl-1 pr-3 text-sm hover:bg-surface-3">
+                className="flex items-center gap-2 rounded-control bg-surface-2 py-1 pl-1 pr-3 text-sm hover:bg-surface-3">
                 <Avatar id={me.id} name={me.name} size="xs" />
-                <span className="text-muted">You’re</span> <span className="font-semibold">{me.name}</span>
+                <span className="text-muted">You’re</span> <span className="font-medium">{me.name}</span>
               </button>
             )}
             {isAdmin && (
@@ -96,7 +96,7 @@ export function GroupPage({ id }: { id: string }) {
         <GroupView group={group} />
 
         <p className="mt-8 flex items-start gap-2 text-xs leading-relaxed text-muted">
-          <Icon name="users" size={14} className="mt-px shrink-0" />
+          <Icon name="users" size={16} className="mt-px shrink-0" />
           <span>
             Anyone with this link can add and edit expenses.
           </span>

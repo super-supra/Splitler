@@ -124,21 +124,21 @@ export function VoiceExpense({ group, onClose, onEdit }: {
         }>
         <div className="space-y-5">
           <p className="flex gap-2 text-sm italic text-muted">
-            <Icon name="mic" size={14} className="mt-0.5 shrink-0" /> <span>“{text}”</span>
+            <Icon name="mic" size={16} className="mt-0.5 shrink-0" /> <span>“{text}”</span>
           </p>
 
-          <div className="rounded-3xl bg-gradient-to-br from-accent/30 via-surface-3 to-surface-2 p-5 text-center ring-1 ring-white/10">
-            <p className="text-xs font-semibold uppercase tracking-wider text-white/60">Total</p>
-            <p className="mt-1 text-5xl font-extrabold tabular-nums tracking-tight">{money(draft.amount)}</p>
-            <p className="mt-2 text-lg font-semibold">{draft.description}</p>
-            <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-black/25 py-1 pl-1 pr-3 text-xs font-medium text-white/80">
-              <span className={`grid size-5 place-items-center rounded-full ${cat.tint}`}><Icon name={cat.icon} size={12} /></span>
+          <div className="rounded-card bg-surface-2 p-5 text-center ring-1 ring-line">
+            <p className="text-xs text-muted">Total</p>
+            <p className="mt-1 text-5xl font-medium tabular-nums">{money(draft.amount)}</p>
+            <p className="mt-2 text-lg font-medium">{draft.description}</p>
+            <p className="mt-2 inline-flex items-center gap-2 rounded-control bg-surface-3 py-1 pl-1 pr-3 text-xs text-fg-2">
+              <span className={`grid size-5 place-items-center rounded-full ${cat.tint}`}><Icon name={cat.icon} size={16} /></span>
               {cat.id} · {dayLabel(new Date(`${draft.date}T00:00:00`).getTime())}
             </p>
           </div>
 
           <section>
-            <h3 className="mb-2 text-sm font-bold">Who paid</h3>
+            <h3 className="mb-2 text-sm font-medium">Who paid</h3>
             <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 py-0.5">
               {group.members.map((m) => (
                 <MemberChip key={m.id} id={m.id} name={m.name} label={m.id === me ? `${m.name} (you)` : m.name} size="xs"
@@ -149,7 +149,7 @@ export function VoiceExpense({ group, onClose, onEdit }: {
 
           <section>
             <div className="mb-2 flex items-baseline justify-between">
-              <h3 className="text-sm font-bold">Split between {people.length}</h3>
+              <h3 className="text-sm font-medium">Split between {people.length}</h3>
               {!split?.ok && <span className="text-xs text-warn">Needs fixing</span>}
             </div>
             <ul className="space-y-2">
@@ -157,14 +157,14 @@ export function VoiceExpense({ group, onClose, onEdit }: {
                 const v = owed[m.id] ?? 0
                 const pct = draft.amount ? Math.round((v / draft.amount) * 100) : 0
                 return (
-                  <li key={m.id} className="rounded-2xl bg-surface-2 p-3 ring-1 ring-white/5">
+                  <li key={m.id} className="rounded-card bg-surface-2 p-3 ring-1 ring-line">
                     <div className="flex items-center gap-3">
                       <Avatar id={m.id} name={m.name} size="sm" />
-                      <span className="min-w-0 flex-1 truncate text-sm font-semibold">{m.name}{m.id === me && ' (you)'}</span>
-                      <span className="text-base font-bold tabular-nums">{split?.ok ? money(v) : '—'}</span>
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium">{m.name}{m.id === me && ' (you)'}</span>
+                      <span className="text-base font-medium tabular-nums">{split?.ok ? money(v) : '—'}</span>
                     </div>
-                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-black/30">
-                      <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-3">
+                      <div className="h-full rounded-full bg-fg/40" style={{ width: `${pct}%` }} />
                     </div>
                   </li>
                 )
@@ -173,7 +173,7 @@ export function VoiceExpense({ group, onClose, onEdit }: {
           </section>
 
           {draft.warnings.length > 0 && (
-            <ul className="space-y-1 rounded-2xl bg-warn/15 px-4 py-3 text-sm font-medium text-warn ring-1 ring-warn/30">
+            <ul className="space-y-1 rounded-card bg-warn/15 px-4 py-3 text-sm font-medium text-warn ring-1 ring-warn/30">
               {draft.warnings.map((w) => <li key={w}>{w}</li>)}
             </ul>
           )}
@@ -196,26 +196,26 @@ export function VoiceExpense({ group, onClose, onEdit }: {
                 <span className="animate-ring absolute inset-0 rounded-full bg-neg/40 [animation-delay:.5s]" />
               </>}
               <button type="button" onClick={listening ? stop : start} aria-label={listening ? 'Stop listening' : 'Start talking'}
-                className={`relative grid size-24 place-items-center rounded-full text-white shadow-xl transition-colors ${
-                  listening ? 'bg-neg shadow-neg/40' : 'bg-gradient-to-br from-accent to-fuchsia-500 shadow-accent/40'}`}>
+                className={`relative grid size-24 place-items-center rounded-full transition-colors ${
+                  listening ? 'bg-neg text-white' : 'bg-accent text-on-accent hover:bg-accent-hover'}`}>
                 <Icon name={listening ? 'check' : 'mic'} size={38} />
               </button>
             </div>
-            <p className="text-sm font-semibold">{listening ? 'Listening… tap when done' : text ? 'Tap to add more' : 'Tap and start talking'}</p>
+            <p className="text-sm font-medium">{listening ? 'Listening… tap when done' : text ? 'Tap to add more' : 'Tap and start talking'}</p>
           </div>
         ) : (
-          <p className="rounded-2xl bg-surface-2 px-4 py-3 text-sm text-muted">
+          <p className="rounded-card bg-surface-2 px-4 py-3 text-sm text-muted">
             This browser can’t listen. Use the microphone key on your keyboard to dictate, or type below.
           </p>
         )}
-        <div className="rounded-2xl bg-surface-2 p-1 ring-1 ring-white/10 focus-within:ring-accent/60">
-          <textarea className="min-h-28 w-full resize-none rounded-xl bg-transparent px-3 py-2.5 text-[15px] outline-none placeholder:text-muted"
+        <div className="rounded-card bg-surface-2 p-1 ring-1 ring-line focus-within:ring-accent/60">
+          <textarea className="min-h-28 w-full resize-none rounded-control bg-transparent px-3 py-3 text-sm outline-none placeholder:text-muted"
             aria-label="What you said" placeholder="Or type it here…"
             value={listening ? shown : text} onChange={(e) => setText(e.target.value)} readOnly={listening} />
         </div>
         {!text && !listening && (
-          <div className="rounded-2xl bg-accent/10 px-4 py-3 text-sm text-white/80 ring-1 ring-accent/20">
-            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-accent">Try saying</p>
+          <div className="rounded-card bg-surface-2 px-4 py-3 text-sm text-fg-2 ring-1 ring-line">
+            <p className="mb-1 text-xs text-muted">Try saying</p>
             {EXAMPLE}
           </div>
         )}

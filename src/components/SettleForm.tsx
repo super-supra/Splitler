@@ -55,10 +55,10 @@ export function SettleForm({ group, transfers, preset, onClose }: {
     const p = person(id)
     return (
       <button type="button" onClick={() => setPicking(picking === which ? null : which)}
-        className={`flex w-28 flex-col items-center gap-2 rounded-2xl p-3 transition-colors ${picking === which ? 'bg-accent/15 ring-1 ring-accent' : 'hover:bg-surface-2'}`}>
+        className={`flex w-28 flex-col items-center gap-2 rounded-card p-3 transition-colors ${picking === which ? 'bg-accent/15 ring-1 ring-accent' : 'hover:bg-surface-2'}`}>
         {p ? <Avatar id={p.id} name={p.name} size="lg" /> : <span className="size-14 rounded-full bg-surface-3" />}
         <span className="text-xs text-muted">{caption}</span>
-        <span className="max-w-full truncate text-sm font-semibold">{p ? (p.id === me ? 'You' : p.name) : 'Choose'}</span>
+        <span className="max-w-full truncate text-sm font-medium">{p ? (p.id === me ? 'You' : p.name) : 'Choose'}</span>
       </button>
     )
   }
@@ -89,25 +89,25 @@ export function SettleForm({ group, transfers, preset, onClose }: {
         {suggestions.length > 0 ? (
           <div>
             <span className={labelCls}>{me ? 'Your balances · tap to fill' : 'Suggested payments · tap to fill'}</span>
-            <ul className="space-y-1.5">
+            <ul className="space-y-2">
               {suggestions.map((t) => {
                 const other = t.from === me ? t.to : t.from
                 const on = isPicked(t)
                 return (
                   <li key={`${t.from}-${t.to}`}>
                     <button type="button" aria-pressed={on} onClick={() => pick(t)}
-                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
+                      className={`flex w-full items-center gap-3 rounded-control px-3 py-3 text-left transition-colors ${
                         on ? 'bg-accent/15 ring-1 ring-accent' : 'bg-surface-2/60 hover:bg-surface-2'}`}>
                       <Avatar id={other} name={person(other)?.name ?? '?'} size="sm" />
                       <span className="min-w-0 flex-1 truncate text-sm text-muted">
-                        {t.from === me ? <>You pay <b className="text-white">{who(t.to)}</b></>
-                          : t.to === me ? <><b className="text-white">{who(t.from)}</b> pays you</>
-                          : <><b className="text-white">{who(t.from)}</b> pays <b className="text-white">{who(t.to)}</b></>}
+                        {t.from === me ? <>You pay <b className="text-fg">{who(t.to)}</b></>
+                          : t.to === me ? <><b className="text-fg">{who(t.from)}</b> pays you</>
+                          : <><b className="text-fg">{who(t.from)}</b> pays <b className="text-fg">{who(t.to)}</b></>}
                       </span>
-                      <span className={`text-sm font-semibold tabular-nums ${t.from === me ? 'text-neg' : t.to === me ? 'text-pos' : ''}`}>
+                      <span className={`text-sm font-medium tabular-nums ${t.from === me ? 'text-neg' : t.to === me ? 'text-pos' : ''}`}>
                         {formatMoney(t.amount, group.currency)}
                       </span>
-                      <span className={`grid size-5 place-items-center rounded-full border-2 ${on ? 'border-accent bg-accent text-white' : 'border-surface-3'}`}>
+                      <span className={`grid size-5 place-items-center rounded-full border-2 ${on ? 'border-accent bg-accent text-on-accent' : 'border-surface-3'}`}>
                         {on && <Icon name="check" size={11} strokeWidth={3} />}
                       </span>
                     </button>
@@ -117,7 +117,7 @@ export function SettleForm({ group, transfers, preset, onClose }: {
             </ul>
           </div>
         ) : (
-          <p className="rounded-xl bg-surface-2/60 px-3 py-2.5 text-center text-sm text-muted">
+          <p className="rounded-control bg-surface-2/60 px-3 py-3 text-center text-sm text-muted">
             {me ? 'You’re all settled — nothing suggested.' : 'Everyone is settled up.'}
           </p>
         )}
@@ -125,7 +125,7 @@ export function SettleForm({ group, transfers, preset, onClose }: {
         <div className="py-2">
           <AmountInput symbol={currencySymbol(group.currency)} value={amount} onChange={setAmount} autoFocus={!preset} />
         </div>
-        <div className="space-y-3 rounded-2xl bg-surface-2/50 p-4">
+        <div className="space-y-3 rounded-card bg-surface-2/50 p-4">
           <label className="block">
             <span className={labelCls}>When was it paid?</span>
             <input className={inputCls} type="date" value={date} max={todayISO()} onChange={(e) => setDate(e.target.value)} />

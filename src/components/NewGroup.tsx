@@ -41,7 +41,7 @@ export function NewGroup({ onClose, onCreated }: { onClose: () => void; onCreate
       footer={<Button className="w-full" onClick={submit} disabled={busy}>{busy ? 'Creating…' : 'Create group'}</Button>}>
       <div className="space-y-5">
         <div className="flex items-center gap-3">
-          <Avatar id={name || 'new'} name={name || '?'} size="lg" className="!rounded-2xl" />
+          <Avatar id={name || 'new'} name={name || '?'} size="lg" className="!rounded-card" />
           <input className={inputCls} placeholder="Group name, e.g. Goa trip" aria-label="Group name" autoFocus
             value={name} onChange={(e) => setName(e.target.value)} />
         </div>
@@ -51,8 +51,8 @@ export function NewGroup({ onClose, onCreated }: { onClose: () => void; onCreate
           <div className="flex flex-wrap gap-2">
             {CURRENCIES.map((c) => (
               <button key={c} type="button" aria-pressed={currency === c} onClick={() => setCurrency(c)}
-                className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${
-                  currency === c ? 'bg-white text-black' : 'bg-surface-2 text-muted hover:text-white'}`}>{c}</button>
+                className={`rounded-control px-3 py-2 text-sm font-medium transition-colors ${
+                  currency === c ? 'bg-white text-black' : 'bg-surface-2 text-muted hover:text-fg'}`}>{c}</button>
             ))}
           </div>
         </div>
@@ -62,10 +62,10 @@ export function NewGroup({ onClose, onCreated }: { onClose: () => void; onCreate
           {members.length > 0 && (
             <ul className="mb-2 flex flex-wrap gap-2">
               {members.map((m) => (
-                <li key={m} className="flex items-center gap-2 rounded-full bg-surface-2 py-1 pl-1 pr-2 text-sm font-medium">
+                <li key={m} className="flex items-center gap-2 rounded-control bg-surface-2 py-1 pl-1 pr-2 text-sm font-medium">
                   <Avatar id={m} name={m} size="xs" />{m}
-                  <button type="button" aria-label={`Remove ${m}`} className="text-muted hover:text-white"
-                    onClick={() => setMembers(members.filter((x) => x !== m))}><Icon name="close" size={14} /></button>
+                  <button type="button" aria-label={`Remove ${m}`} className="text-muted hover:text-fg"
+                    onClick={() => setMembers(members.filter((x) => x !== m))}><Icon name="close" size={16} /></button>
                 </li>
               ))}
             </ul>

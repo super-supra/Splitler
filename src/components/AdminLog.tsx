@@ -9,8 +9,8 @@ import { Icon, type IconName } from './icons'
 import { Button, Modal } from './ui'
 
 const META: Record<AuditAction, { label: string; icon: IconName; tint: string }> = {
-  'group.create': { label: 'Group created', icon: 'users', tint: 'bg-accent/15 text-accent' },
-  'member.add': { label: 'Member added', icon: 'users', tint: 'bg-accent/15 text-accent' },
+  'group.create': { label: 'Group created', icon: 'users', tint: 'bg-surface-3 text-fg-2' },
+  'member.add': { label: 'Member added', icon: 'users', tint: 'bg-surface-3 text-fg-2' },
   'expense.add': { label: 'Expense added', icon: 'plus', tint: 'bg-pos/15 text-pos' },
   'expense.update': { label: 'Expense edited', icon: 'receipt', tint: 'bg-warn/15 text-warn' },
   'expense.delete': { label: 'Expense deleted', icon: 'trash', tint: 'bg-neg/15 text-neg' },
@@ -125,16 +125,16 @@ export function AdminLog({ group, onClose }: { group: Group; onClose: () => void
   return (
     <Modal title="Admin log" onClose={onClose}>
       <p className="mb-4 flex items-start gap-2 text-xs leading-relaxed text-muted">
-        <Icon name="lock" size={14} className="mt-px shrink-0" />
+        <Icon name="lock" size={16} className="mt-px shrink-0" />
         Only you can see this. Every change is kept here permanently and can’t be edited or removed. Names are chosen by
         each person, so the device tag shows which phone or browser made the change.
       </p>
       {error && <p className="text-sm text-neg">{error}</p>}
-      {!entries && !error && <div className="space-y-3">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-24 rounded-2xl" />)}</div>}
+      {!entries && !error && <div className="space-y-3">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-24 rounded-card" />)}</div>}
       <div className="space-y-6">
         {days.map((d) => (
           <section key={d.label}>
-            <h3 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-muted">{d.label}</h3>
+            <h3 className="mb-2 px-1 text-xs font-medium text-muted">{d.label}</h3>
             <ul className="space-y-2">
               {d.items.map((en) => {
                 const meta = META[en.action]
@@ -143,15 +143,15 @@ export function AdminLog({ group, onClose }: { group: Group; onClose: () => void
                 const canRestore = en.action === 'expense.delete' || en.action === 'settlement.delete'
                 const done = canRestore && (restored.has(en.id) || isLive(en))
                 return (
-                  <li key={en.id} className="rounded-2xl bg-surface-2/50 p-3.5">
+                  <li key={en.id} className="rounded-card bg-surface-2/50 p-4">
                     <div className="flex items-start gap-3">
-                      <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${meta.tint}`}><Icon name={meta.icon} size={18} /></span>
+                      <span className={`grid size-9 shrink-0 place-items-center rounded-control ${meta.tint}`}><Icon name={meta.icon} size={18} /></span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold">{meta.label}{title && <span className="font-normal text-muted"> · {title}</span>}</p>
+                        <p className="text-sm font-medium">{meta.label}{title && <span className="font-normal text-muted"> · {title}</span>}</p>
                         <p className="mt-0.5 text-xs text-muted">
-                          by <b className="font-semibold text-white">{en.actor || 'Someone'}</b>
+                          by <b className="font-medium text-fg">{en.actor || 'Someone'}</b>
                           {' · '}{new Date(en.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
-                          {en.device && <> · <span className="rounded bg-surface-3 px-1 font-mono text-[10px]">device {en.device.slice(0, 5)}</span></>}
+                          {en.device && <> · <span className="rounded bg-surface-3 px-1 font-mono text-xs">device {en.device.slice(0, 5)}</span></>}
                         </p>
                         {others.length > 0 && (
                           <p className="mt-1 text-xs text-warn">This device has also acted as {others.join(', ')}</p>
@@ -159,7 +159,7 @@ export function AdminLog({ group, onClose }: { group: Group; onClose: () => void
                       </div>
                     </div>
                     {lines.length > 0 && (
-                      <dl className="mt-3 space-y-1 border-t border-line pt-3 text-xs">
+                      <dl className="mt-3 space-y-1 border-t border-dashed border-line pt-3 text-xs">
                         {lines.map(([k, v]) => (
                           <div key={k} className="flex gap-3">
                             <dt className="w-20 shrink-0 text-muted">{k}</dt>
@@ -171,9 +171,9 @@ export function AdminLog({ group, onClose }: { group: Group; onClose: () => void
                     {canRestore && (
                       <div className="mt-3 flex justify-end">
                         {done ? (
-                          <span className="flex items-center gap-1 text-xs font-semibold text-pos"><Icon name="check" size={14} /> Restored</span>
+                          <span className="flex items-center gap-1 text-xs font-medium text-pos"><Icon name="check" size={16} /> Restored</span>
                         ) : (
-                          <Button variant="ghost" className="!px-3.5 !py-1.5" disabled={!!busy} onClick={() => restore(en)}>
+                          <Button variant="ghost" className="!px-3 !py-2" disabled={!!busy} onClick={() => restore(en)}>
                             {busy === en.id ? 'Restoring…' : 'Restore'}
                           </Button>
                         )}

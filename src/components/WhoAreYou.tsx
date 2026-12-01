@@ -24,18 +24,18 @@ export function WhoAreYou({ group, onPick, onAdd }: {
   return (
     <Modal title="Who are you?" onClose={() => {}} dismissable={false}>
       <p className="mb-4 text-sm text-muted">Pick your name in “{group.name}”. This device will remember it.</p>
-      <ul className="mb-5 overflow-hidden rounded-2xl bg-surface-2/50">
+      <ul className="mb-5 overflow-hidden rounded-card bg-surface-2/50">
         {group.members.map((m) => (
-          <li key={m.id} className="border-b border-line last:border-0">
+          <li key={m.id} className="border-b border-dashed border-line last:border-0">
             <button className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-white/[.04]" onClick={() => onPick(m.id)}>
               <Avatar id={m.id} name={m.name} />
-              <span className="flex-1 font-semibold">{m.name}</span>
+              <span className="flex-1 font-medium">{m.name}</span>
               <Icon name="back" size={18} className="rotate-180 text-muted" />
             </button>
           </li>
         ))}
       </ul>
-      <p className="mb-2 text-sm font-semibold">Not in the list?</p>
+      <p className="mb-2 text-sm font-medium">Not in the list?</p>
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void add() }}>
         <input className={inputCls} placeholder="Your name" aria-label="Your name" value={name} onChange={(e) => setName(e.target.value)} />
         <Button type="submit" disabled={busy || !name.trim()}>Join</Button>
