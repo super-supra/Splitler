@@ -256,24 +256,26 @@ async function route(req: Req, s: Store, env: Record<string, string | undefined>
     if (parts[1] === 'groups' && m === 'GET') {
       requireAdmin()
       const index = await s.hgetall(ADMIN_INDEX)
-      const out: { id: string; name: string; createdAt: number; settled: boolean; currency: string; spent: number; people: number }[] = []
-      for (const [id, raw] of Object.entries(index)) {
+      // every group is read in parallel: one slow round trip per group would otherwise add up to seconds
+      const rows = await Promise.all(Object.entries(index).map(async ([id, raw]) => {
         const ttl = await s.ttl(keys(id).meta)
-        if (ttl === -2) { await s.hdel(ADMIN_INDEX, id); continue } // gone (deleted or expired before this change)
+        if (ttl === -2) { await s.hdel(ADMIN_INDEX, id); return null } // gone (deleted or expired before this change)
         if (ttl > 0) await keepForever(s, id)
-        const info = JSON.parse(raw) as { name: string; createdAt: number }
+        const info = JSON.parse(raw) as { name: string; createdAt: number; currency?: string }
         const k = keys(id)
         const [members, expenses, settlements] = await Promise.all([s.hgetall(k.members), s.hgetall(k.expenses), s.hgetall(k.settlements)])
         const memberList = parseAll<Member>(members)
         const expenseList = parseAll<Expense>(expenses)
-        const meta = await loadMeta(s, id)
-        out.push({
-          id, name: info.name, createdAt: info.createdAt, currency: meta.currency,
+        // groups made before the index stored currency fall back to their meta
+        const currency = info.currency ?? (await loadMeta(s, id)).currency
+        return {
+          id, name: info.name, createdAt: info.createdAt, currency,
           settled: isSettled(memberList, expenseList, parseAll<Settlement>(settlements)),
           spent: expenseList.reduce((sum, e) => sum + e.amount, 0),
           people: memberList.length,
-        })
-      }
+        }
+      }))
+      const out = rows.filter((r): r is NonNullable<typeof r> => r !== null)
       return { status: 200, body: { groups: out.sort((a, b) => b.createdAt - a.createdAt) } }
     }
     return fail(404, 'Not found')
@@ -298,7 +300,7 @@ async function route(req: Req, s: Store, env: Record<string, string | undefined>
       const mid = newId()
       await s.hset(k.members, mid, JSON.stringify({ id: mid, name: n, createdAt: createdAt + i++ } satisfies Member))
     }
-    await s.hset(ADMIN_INDEX, id, JSON.stringify({ name: input.name, createdAt }))
+    await s.hset(ADMIN_INDEX, id, JSON.stringify({ name: input.name, createdAt, currency: input.currency }))
     await log(s, id, 'Admin', `created "${input.name}"`)
     await audit(s, id, { action: 'group.create', actor: 'Admin', after: { name: input.name, currency: input.currency, members: input.members } })
     await touch(s, id)

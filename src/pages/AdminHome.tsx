@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Icon } from '../components/icons'
 import { NewGroup } from '../components/NewGroup'
+import { GroupsLoader } from '../components/GroupsLoader'
 import { Avatar, Button, ErrorText, inputCls, Spinner } from '../components/ui'
 import { api, ApiError, type AdminGroup } from '../lib/api'
 import { formatMoney } from '../lib/money'
@@ -87,18 +88,23 @@ export function AdminHome() {
   const [groups, setGroups] = useState<AdminGroup[]>([])
   const [creating, setCreating] = useState(false)
   const [showSettled, setShowSettled] = useState(false)
+  /** false until the list has been fetched, so the empty state never shows while groups are still loading */
+  const [loaded, setLoaded] = useState(false)
 
   const load = useCallback(async () => {
     try {
       const me = await api.me()
-      setAdmin(me.admin)
-      if (me.admin) setGroups((await api.adminGroups()).groups)
-    } catch { setAdmin(false) }
+      if (!me.admin) { setAdmin(false); return }
+      const list = (await api.adminGroups()).groups
+      setGroups(list)
+      setAdmin(true)
+    } catch { setAdmin(false) } finally { setLoaded(true) }
   }, [])
   useEffect(() => { void load() }, [load])
 
   if (admin === null) return <Spinner />
   if (!admin) return <Login onDone={load} />
+  if (!loaded) return <GroupsLoader />
 
   const link = (id: string) => `${window.location.origin}/g/${id}`
   const active = groups.filter((g) => !g.settled)

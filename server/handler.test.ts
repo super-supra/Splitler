@@ -337,3 +337,18 @@ describe('settled-up flag on the admin list', () => {
     expect(await settledOf(cookies, id)).toBe(true)
   })
 })
+
+describe('admin groups list fields', () => {
+  it('returns name, currency, spend and people for every group, in parallel', async () => {
+    const a = await makeGroup()
+    await call('POST', `/api/groups/${a.id}/expenses`, expense(a.ids), { cookies: a.cookies })
+    const b = await makeGroup()
+    const r = await call('GET', '/api/admin/groups', undefined, { cookies: a.cookies })
+    const groups = (r.body as { groups: { id: string; currency: string; spent: number; people: number; name: string }[] }).groups
+    expect(groups).toHaveLength(2)
+    const ga = groups.find((g) => g.id === a.id)!
+    const gb = groups.find((g) => g.id === b.id)!
+    expect(ga).toMatchObject({ name: 'Trip', currency: 'USD', spent: 3000, people: 3 })
+    expect(gb).toMatchObject({ currency: 'USD', spent: 0, people: 3 })
+  })
+})
