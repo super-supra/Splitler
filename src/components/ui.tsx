@@ -1,6 +1,7 @@
 import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { onToast } from '../lib/toast'
 import { Icon } from './icons'
+import { Loader } from './Loader'
 
 type Variant = 'primary' | 'ghost' | 'danger' | 'icon'
 
@@ -165,8 +166,8 @@ export function ErrorText({ children }: { children: ReactNode }) {
 
 export function Spinner() {
   return (
-    <div className="grid min-h-dvh place-items-center" aria-label="Loading">
-      <span className="size-8 animate-spin rounded-full border-2 border-surface-3 border-t-accent" />
+    <div className="grid min-h-dvh place-items-center">
+      <Loader />
     </div>
   )
 }

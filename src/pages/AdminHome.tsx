@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Icon } from '../components/icons'
 import { NewGroup } from '../components/NewGroup'
-import { GroupsLoader } from '../components/GroupsLoader'
-import { Avatar, Button, ErrorText, inputCls, Spinner } from '../components/ui'
+import { Loader } from '../components/Loader'
+import { Avatar, Button, ErrorText, inputCls } from '../components/ui'
 import { api, ApiError, type AdminGroup } from '../lib/api'
 import { formatMoney } from '../lib/money'
 import { jokeFor } from '../lib/jokes'
@@ -102,9 +102,9 @@ export function AdminHome() {
   }, [])
   useEffect(() => { void load() }, [load])
 
-  if (admin === null) return <Spinner />
+  if (admin === null) return <div className="grid min-h-dvh place-items-center"><Loader /></div>
   if (!admin) return <Login onDone={load} />
-  if (!loaded) return <GroupsLoader />
+  if (!loaded) return <div className="grid min-h-dvh place-items-center"><Loader /></div>
 
   const link = (id: string) => `${window.location.origin}/g/${id}`
   const active = groups.filter((g) => !g.settled)

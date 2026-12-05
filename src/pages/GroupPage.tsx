@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { AdminLog } from '../components/AdminLog'
 import { GroupView } from '../components/GroupView'
 import { Icon } from '../components/icons'
+import { Loader } from '../components/Loader'
 import { Avatar, Button } from '../components/ui'
 import { WhoAreYou } from '../components/WhoAreYou'
 import { GroupContext } from '../context'
@@ -14,18 +15,6 @@ const meKey = (id: string) => `splitler-me-${id}`
 
 function readMe(id: string): string | null {
   try { return localStorage.getItem(meKey(id)) } catch { return null }
-}
-
-function Skeleton() {
-  return (
-    <div className="mx-auto max-w-xl space-y-4 px-4 pt-6" aria-label="Loading">
-      <div className="skeleton h-10 w-24 rounded-control" />
-      <div className="skeleton h-9 w-2/3 rounded-control" />
-      <div className="skeleton h-5 w-1/2 rounded-lg" />
-      <div className="skeleton mt-6 h-11 rounded-control" />
-      {[0, 1, 2].map((i) => <div key={i} className="skeleton h-16 rounded-card" />)}
-    </div>
-  )
 }
 
 export function GroupPage({ id }: { id: string }) {
@@ -46,7 +35,7 @@ export function GroupPage({ id }: { id: string }) {
     try { localStorage.setItem(meKey(id), memberId) } catch { /* private mode */ }
   }
 
-  if (status === 'loading') return <Skeleton />
+  if (status === 'loading') return <div className="grid min-h-dvh place-items-center"><Loader /></div>
   if (status === 'notfound' || !group) {
     return (
       <div className="mx-auto flex min-h-dvh max-w-sm flex-col items-center justify-center px-6 text-center">
