@@ -17,6 +17,12 @@ export interface AdminGroup {
   id: string
   name: string
   createdAt: number
+  /** every balance is zero and there is at least one expense */
+  settled: boolean
+  currency: string
+  /** total of all expenses, in minor units */
+  spent: number
+  people: number
 }
 
 /** Random id for this browser, so the admin log can tell devices apart (names are self-chosen). */

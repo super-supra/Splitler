@@ -1,5 +1,5 @@
-import { computeSplit } from './splits'
-import type { Expense, Settlement, Transfer } from './types'
+import { computeSplit } from './splits.js'
+import type { Expense, Settlement, Transfer } from './types.js'
 
 /** Net balance per person: positive = is owed money, negative = owes money. */
 export function netBalances(

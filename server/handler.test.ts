@@ -320,3 +320,20 @@ describe('voice drafts', () => {
     expect(ids).toHaveLength(3)
   })
 })
+
+describe('settled-up flag on the admin list', () => {
+  const settledOf = async (cookies: Record<string, string>, id: string) =>
+    ((await call('GET', '/api/admin/groups', undefined, { cookies })).body as { groups: { id: string; settled: boolean }[] }).groups.find((g) => g.id === id)?.settled
+
+  it('is false with no expenses, false while owed, true once everyone is square', async () => {
+    const { cookies, id, ids } = await makeGroup()
+    expect(await settledOf(cookies, id)).toBe(false)
+    await call('POST', `/api/groups/${id}/expenses`, expense(ids), { cookies })
+    expect(await settledOf(cookies, id)).toBe(false)
+    // Asha paid 3000 split three ways: Ben owes 1000, Chen owes 1000
+    await call('POST', `/api/groups/${id}/settlements`, { fromId: ids[1], toId: ids[0], amount: 1000, date: '2026-10-16', actor: 'Ben' }, { cookies })
+    expect(await settledOf(cookies, id)).toBe(false)
+    await call('POST', `/api/groups/${id}/settlements`, { fromId: ids[2], toId: ids[0], amount: 1000, date: '2026-10-16', actor: 'Chen' }, { cookies })
+    expect(await settledOf(cookies, id)).toBe(true)
+  })
+})

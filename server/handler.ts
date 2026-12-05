@@ -1,5 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { z } from 'zod'
+import { netBalances } from '../src/lib/balances.js'
+import type { Expense, Settlement } from '../src/lib/types.js'
 import { computeSplit } from '../src/lib/splits.js'
 import { COOKIE, makeToken, passwordMatches, sessionSeconds, tokenValid } from './auth.js'
 import type { Store } from './store.js'
@@ -102,6 +104,13 @@ async function loadMeta(s: Store, id: string): Promise<Meta> {
 }
 
 const parseAll = <T>(h: Record<string, string>) => Object.values(h).map((v) => JSON.parse(v) as T)
+
+/** Settled = has at least one expense and every person's net balance is zero. A group with no expenses yet is not settled. */
+function isSettled(members: Member[], expenses: Expense[], settlements: Settlement[]): boolean {
+  if (expenses.length === 0) return false
+  const net = netBalances(members.map((m) => m.id), expenses, settlements)
+  return Object.values(net).every((v) => Math.abs(v) < 0.5)
+}
 
 async function loadGroup(s: Store, id: string) {
   const k = keys(id)
@@ -247,13 +256,23 @@ async function route(req: Req, s: Store, env: Record<string, string | undefined>
     if (parts[1] === 'groups' && m === 'GET') {
       requireAdmin()
       const index = await s.hgetall(ADMIN_INDEX)
-      const out: { id: string; name: string; createdAt: number }[] = []
+      const out: { id: string; name: string; createdAt: number; settled: boolean; currency: string; spent: number; people: number }[] = []
       for (const [id, raw] of Object.entries(index)) {
         const ttl = await s.ttl(keys(id).meta)
         if (ttl === -2) { await s.hdel(ADMIN_INDEX, id); continue } // gone (deleted or expired before this change)
         if (ttl > 0) await keepForever(s, id)
         const info = JSON.parse(raw) as { name: string; createdAt: number }
-        out.push({ id, name: info.name, createdAt: info.createdAt })
+        const k = keys(id)
+        const [members, expenses, settlements] = await Promise.all([s.hgetall(k.members), s.hgetall(k.expenses), s.hgetall(k.settlements)])
+        const memberList = parseAll<Member>(members)
+        const expenseList = parseAll<Expense>(expenses)
+        const meta = await loadMeta(s, id)
+        out.push({
+          id, name: info.name, createdAt: info.createdAt, currency: meta.currency,
+          settled: isSettled(memberList, expenseList, parseAll<Settlement>(settlements)),
+          spent: expenseList.reduce((sum, e) => sum + e.amount, 0),
+          people: memberList.length,
+        })
       }
       return { status: 200, body: { groups: out.sort((a, b) => b.createdAt - a.createdAt) } }
     }
