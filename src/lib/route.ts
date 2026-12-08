@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 
-export function navigate(to: string) {
-  window.history.pushState({}, '', to)
+/** `state` is kept on the history entry; the new expense page (8 Dec 2026) uses `fromGroup` to go back instead of stacking pages. */
+export function navigate(to: string, state: Record<string, unknown> = {}) {
+  window.history.pushState(state, '', to)
   window.dispatchEvent(new PopStateEvent('popstate'))
 }
 

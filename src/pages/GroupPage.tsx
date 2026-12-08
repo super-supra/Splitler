@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AdminLog } from '../components/AdminLog'
+import { ExpensePage } from '../components/ExpensePage'
 import { GroupView } from '../components/GroupView'
 import { Icon } from '../components/icons'
 import { Loader } from '../components/Loader'
@@ -8,6 +9,7 @@ import { WhoAreYou } from '../components/WhoAreYou'
 import { GroupContext } from '../context'
 import { useGroupSync } from '../hooks/useGroupSync'
 import { api } from '../lib/api'
+import { NEW_EXPENSE_PAGE_2026_12_08 } from '../lib/flags'
 import { navigate } from '../lib/route'
 import { copyText } from '../lib/toast'
 
@@ -17,7 +19,7 @@ function readMe(id: string): string | null {
   try { return localStorage.getItem(meKey(id)) } catch { return null }
 }
 
-export function GroupPage({ id }: { id: string }) {
+export function GroupPage({ id, expenseId }: { id: string; expenseId?: string }) {
   const [meId, setMeId] = useState<string | null>(() => readMe(id))
   const [isAdmin, setIsAdmin] = useState(false)
   const [showLog, setShowLog] = useState(false)
@@ -56,6 +58,24 @@ export function GroupPage({ id }: { id: string }) {
     } else {
       await copyText(url, 'Link copied')
     }
+  }
+
+  // new expense page (8 Dec 2026): /g/:id/expense/... opens the full-page form; back returns to the group
+  if (NEW_EXPENSE_PAGE_2026_12_08 && expenseId) {
+    const backToGroup = () => {
+      if ((window.history.state as { fromGroup?: boolean } | null)?.fromGroup) window.history.back()
+      else navigate(`/g/${id}`)
+    }
+    return (
+      <GroupContext.Provider value={{ actions, me: me?.id ?? null }}>
+        <ExpensePage key={expenseId} group={group} expenseId={expenseId} onDone={backToGroup} />
+        {!me && <WhoAreYou group={group} onPick={pick} onAdd={async (name) => {
+          const g = await actions.addMember(name)
+          const added = g.members.find((m) => m.name.toLowerCase() === name.toLowerCase())
+          if (added) pick(added.id)
+        }} />}
+      </GroupContext.Provider>
+    )
   }
 
   return (

@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { netBalances, pairwiseDebts, shares, simplifyDebts } from '../lib/balances'
+import { NEW_EXPENSE_PAGE_2026_12_08 } from '../lib/flags'
 import { formatMoney } from '../lib/money'
+import { navigate } from '../lib/route'
 import type { Expense, Group, Transfer } from '../lib/types'
 import { useGroupCtx } from '../context'
 import { Breakdown, Collapse } from './Breakdown'
@@ -28,6 +30,12 @@ export function GroupView({ group }: { group: Group }) {
   const [settle, setSettle] = useState<Transfer | 'new' | null>(null)
   const [simplify, setSimplify] = useState(true)
   const [open, setOpen] = useState(false)
+
+  // new expense page (8 Dec 2026): add/edit opens its own page; with the flag off, the old sheet below is used
+  const openExpense = (e: Expense | 'new') => {
+    if (NEW_EXPENSE_PAGE_2026_12_08) navigate(`/g/${group.id}/expense/${e === 'new' ? 'new' : e.id}`, { fromGroup: true })
+    else setEditing(e)
+  }
 
   const net = useMemo(
     () => netBalances(group.members.map((m) => m.id), group.expenses, group.settlements),
@@ -81,7 +89,7 @@ export function GroupView({ group }: { group: Group }) {
         )}
         <div className="mt-5 flex gap-2">
           <Button variant="ghost" className="flex flex-1 items-center justify-center gap-2 !py-3"
-            onClick={() => setEditing('new')} disabled={group.members.length === 0}>
+            onClick={() => openExpense('new')} disabled={group.members.length === 0}>
             <Icon name="plus" size={18} /> Add expense
           </Button>
           <Button className="flex flex-1 items-center justify-center gap-2" onClick={() => setSettle('new')} disabled={group.members.length < 2}>
@@ -92,7 +100,7 @@ export function GroupView({ group }: { group: Group }) {
 
       <Segmented className="mb-5 mt-7" value={tab} options={TABS} onChange={setTab} />
 
-      {tab === 'expenses' && <ExpensesTab group={group} onEdit={setEditing} onAdd={() => setEditing('new')} />}
+      {tab === 'expenses' && <ExpensesTab group={group} onEdit={openExpense} onAdd={() => openExpense('new')} />}
       {tab === 'balances' && <BalancesTab group={group} net={net} transfers={transfers} spending={spending} total={total}
         simplify={simplify} onSimplify={setSimplify} onSettle={setSettle} />}
       {tab === 'activity' && <ActivityTab group={group} />}

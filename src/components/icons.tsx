@@ -24,6 +24,9 @@ const paths = {
   lock: 'M6 11h12v10H6zM8 11V7a4 4 0 018 0v4',
   mic: 'M12 15a3 3 0 003-3V6a3 3 0 00-6 0v6a3 3 0 003 3zM6 11a6 6 0 0012 0M12 17v4',
   whatsapp: 'M4 20l1.3-4A8 8 0 1112 20a8 8 0 01-4-1.1zM9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1a4 4 0 01-2-2l1-1-1-2z',
+  // new expense page (8 Dec 2026)
+  calendar: 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4',
+  camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z',
 } as const
 
 export type IconName = keyof typeof paths

@@ -28,8 +28,10 @@ const SpeechCtor = (): (new () => Recognition) | undefined => {
 
 const EXAMPLE = '“I paid 3000 for dinner. Asha and Pulsar had 1000 each, the rest split equally.”'
 
-export function VoiceExpense({ group, onClose, onEdit }: {
+export function VoiceExpense({ group, onClose, onEdit, onSaved }: {
   group: Group; onClose: () => void; onEdit: (draft: ExpenseInput) => void
+  /** called after "Confirm and add" saves; the new expense page (8 Dec 2026) uses it to close itself too */
+  onSaved?: () => void
 }) {
   const { actions, me } = useGroupCtx()
   const [text, setText] = useState('')
@@ -105,7 +107,8 @@ export function VoiceExpense({ group, onClose, onEdit }: {
         const { warnings: _w, ...input } = draft
         await actions.saveExpense(input)
         toast('Expense added')
-        onClose()
+        if (onSaved) onSaved()
+        else onClose()
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Could not save')
         setBusy(false)
