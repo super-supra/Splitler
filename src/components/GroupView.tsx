@@ -12,6 +12,7 @@ import type { ExpenseInput } from '../lib/api'
 import { ActivityTab, BalancesTab, ExpensesTab } from './GroupTabs'
 import { Icon } from './icons'
 import { SettleForm } from './SettleForm'
+import { SpinningCounter } from './SpinningCounter'
 import { AvatarStack, Button, Segmented } from './ui'
 
 type Tab = 'expenses' | 'balances' | 'activity'
@@ -77,7 +78,7 @@ export function GroupView({ group }: { group: Group }) {
             <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
               className="flex items-center gap-2 text-left text-sm text-muted">
               {mine > 0 ? 'You get back' : 'You have to pay'}
-              <b className={`text-2xl font-medium tabular-nums ${mine > 0 ? 'text-pos' : 'text-neg'}`}>{money(Math.abs(mine))}</b>
+              <SpinningCounter text={money(Math.abs(mine))} className={`text-2xl font-medium tabular-nums ${mine > 0 ? 'text-pos' : 'text-neg'}`} />
               <span className="grid size-7 place-items-center rounded-full bg-surface-2 text-fg">
                 <Icon name="back" size={16} className={`transition-transform ${open ? 'rotate-90' : '-rotate-90'}`} />
               </span>
