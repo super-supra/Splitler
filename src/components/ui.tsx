@@ -1,4 +1,4 @@
-import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { onToast } from '../lib/toast'
 import { Icon } from './icons'
 import { Loader } from './Loader'
@@ -107,15 +107,49 @@ export function AvatarStack({ people, max = 5 }: { people: { id: string; name: s
   )
 }
 
+/**
+ * Tabs with a sliding pill: the highlight slides and resizes to the picked tab.
+ * Motion from transitions.dev "Tabs sliding" (250ms, cubic-bezier(0.22, 1, 0.36, 1)), in Splitler's colours.
+ */
 export function Segmented<T extends string>({ value, options, onChange, className = '' }: {
   value: T; options: { id: T; label: string }[]; onChange: (v: T) => void; className?: string
 }) {
+  const wrap = useRef<HTMLDivElement>(null)
+  const pill = useRef<HTMLSpanElement>(null)
+  const placed = useRef(false)
+
+  /** Moves the pill under the selected tab; without animation on first show and on resize. */
+  const place = useCallback((animate: boolean) => {
+    const tab = wrap.current?.querySelector<HTMLElement>('[aria-selected="true"]')
+    const p = pill.current
+    if (!tab || !p) return
+    if (!animate) p.style.transition = 'none'
+    p.style.transform = `translateX(${tab.offsetLeft}px)`
+    p.style.width = `${tab.offsetWidth}px`
+    p.style.opacity = '1'
+    if (!animate) { void p.offsetWidth; p.style.transition = '' }
+  }, [])
+
+  useLayoutEffect(() => {
+    place(placed.current)
+    placed.current = true
+  }, [value, options.length, place])
+
+  useEffect(() => {
+    if (!wrap.current || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => place(false))
+    ro.observe(wrap.current)
+    return () => ro.disconnect()
+  }, [place])
+
   return (
-    <div role="tablist" className={`flex gap-1 rounded-[14px] bg-surface-2 p-1 ${className}`}>
+    <div ref={wrap} role="tablist" className={`relative flex gap-1 rounded-[14px] bg-surface-2 p-1 ${className}`}>
+      <span ref={pill} aria-hidden
+        className="pointer-events-none absolute bottom-1 left-0 top-1 w-0 rounded-control bg-surface-3 opacity-0 ring-1 ring-line transition-[transform,width] duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none" />
       {options.map((o) => (
         <button key={o.id} type="button" role="tab" aria-selected={value === o.id} onClick={() => onChange(o.id)}
-          className={`flex-1 rounded-control px-3 py-2 text-sm font-medium transition-colors ${
-            value === o.id ? 'bg-surface-3 text-fg ring-1 ring-line' : 'text-muted hover:text-fg'}`}>
+          className={`relative z-[1] flex-1 rounded-control px-3 py-2 text-sm font-medium transition-colors duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            value === o.id ? 'text-fg' : 'text-muted hover:text-fg'}`}>
           {o.label}
         </button>
       ))}
