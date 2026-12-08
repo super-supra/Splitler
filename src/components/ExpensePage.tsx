@@ -255,10 +255,11 @@ export function ExpensePage({ group, expenseId, onDone }: {
 
       {sheet === 'payer' && (
         <Modal title="Paid by" onClose={() => setSheet(null)}>
+          {(close) => (
           <ul className="overflow-hidden rounded-card bg-surface-2">
             {group.members.map((m) => (
               <li key={m.id} className="border-b border-dashed border-line last:border-0">
-                <button type="button" onClick={() => { setPayer(m.id); setSheet(null) }} aria-pressed={payer === m.id}
+                <button type="button" onClick={() => { setPayer(m.id); close() }} aria-pressed={payer === m.id}
                   className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface-3">
                   <Avatar id={m.id} name={m.name} size="sm" />
                   <span className={`flex-1 truncate text-[15px] ${payer === m.id ? 'font-medium' : ''}`}>
@@ -269,12 +270,13 @@ export function ExpensePage({ group, expenseId, onDone }: {
               </li>
             ))}
           </ul>
+          )}
         </Modal>
       )}
 
       {sheet === 'split' && (
         <Modal title="Split between" onClose={() => setSheet(null)}
-          footer={
+          footer={(close) => (
             <div className="flex items-center gap-3">
               <div className="min-w-0 flex-1">
                 {type === 'equal' && preview?.ok && includedCount > 0 ? (
@@ -288,9 +290,9 @@ export function ExpensePage({ group, expenseId, onDone }: {
                   <p className="text-xs text-muted">{includedCount} {includedCount === 1 ? 'person' : 'people'}</p>
                 )}
               </div>
-              <Button onClick={() => setSheet(null)}>Done</Button>
+              <Button onClick={close}>Done</Button>
             </div>
-          }>
+          )}>
           <Segmented value={type} options={TYPES} onChange={setType} className="mb-4" />
           <div className="mb-2 flex items-center justify-between">
             <span className="text-xs text-muted">

@@ -24,38 +24,70 @@ export const inputCls =
 
 export const labelCls = 'mb-2 block text-xs font-medium text-muted'
 
+/** Closing takes this long (transitions.dev "Panel reveal"); opening takes 400ms. */
+const PANEL_CLOSE_MS = 350
+
+/**
+ * Bottom sheet (centred pop-up on wide screens). Opens and closes with the transitions.dev
+ * "Panel reveal" motion: slides up ~94px, fades in and unblurs from 2px (400ms open, 350ms close).
+ * `children` / `footer` can be a function that receives `close`, so a pick inside the sheet
+ * closes it with the same motion.
+ */
 export function Modal({ title, onClose, children, footer, dismissable = true }: {
   title: string
   onClose: () => void
-  children: ReactNode
-  footer?: ReactNode
+  children: ReactNode | ((close: () => void) => ReactNode)
+  footer?: ReactNode | ((close: () => void) => ReactNode)
   dismissable?: boolean
 }) {
+  const [open, setOpen] = useState(false)
+  const [closing, setClosing] = useState(false)
+
+  // two frames so the closed state paints first and the opening transition runs
+  useEffect(() => {
+    let r2 = 0
+    const r1 = requestAnimationFrame(() => { r2 = requestAnimationFrame(() => setOpen(true)) })
+    return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2) }
+  }, [])
+
+  const close = useCallback(() => {
+    if (closing) return
+    setClosing(true)
+    setOpen(false)
+    const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.setTimeout(onClose, reduce ? 0 : PANEL_CLOSE_MS)
+  }, [closing, onClose])
+
   useEffect(() => {
     if (!dismissable) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }
     window.addEventListener('keydown', onKey)
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev }
-  }, [dismissable, onClose])
+  }, [dismissable, close])
+
+  const motion = `ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${open ? 'duration-[400ms]' : 'duration-[350ms]'}`
+  const body = typeof children === 'function' ? children(close) : children
+  const foot = typeof footer === 'function' ? footer(close) : footer
 
   return (
-    <div className="animate-fade fixed inset-0 z-30 flex items-end justify-center bg-black/70 sm:items-center sm:p-4"
-      onClick={dismissable ? onClose : undefined}>
+    <div className={`fixed inset-0 z-30 flex items-end justify-center bg-black/70 transition-opacity sm:items-center sm:p-4 ${motion} ${open ? 'opacity-100' : 'opacity-0'}`}
+      onClick={dismissable ? close : undefined}>
       <div role="dialog" aria-modal aria-label={title} onClick={(e) => e.stopPropagation()}
-        className="animate-sheet flex max-h-[92dvh] w-full max-w-md flex-col rounded-t-panel bg-surface sm:rounded-panel">
+        className={`flex max-h-[92dvh] w-full max-w-md flex-col rounded-t-panel bg-surface transition-[translate,transform,opacity,filter] will-change-transform sm:rounded-panel ${motion} ${
+          open ? 'pointer-events-auto translate-y-0 opacity-100 blur-none' : 'pointer-events-none translate-y-[93.5px] opacity-0 blur-[2px]'}`}>
         <div className="mx-auto mt-3 h-1 w-10 rounded-full bg-fg/15 sm:hidden" />
         <div className="flex items-center justify-between px-5 pb-2 pt-3">
           <h2 className="text-lg font-medium">{title}</h2>
           {dismissable && (
-            <button onClick={onClose} aria-label="Close" className="grid size-8 place-items-center rounded-full bg-surface-2 text-muted hover:text-fg">
+            <button onClick={close} aria-label="Close" className="grid size-8 place-items-center rounded-full bg-surface-2 text-muted hover:text-fg">
               <Icon name="close" size={16} />
             </button>
           )}
         </div>
-        <div className="flex-1 overflow-y-auto px-5 pb-5">{children}</div>
-        {footer && <div className="border-t border-dashed border-line px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{footer}</div>}
+        <div className="flex-1 overflow-y-auto px-5 pb-5">{body}</div>
+        {foot && <div className="border-t border-dashed border-line px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{foot}</div>}
       </div>
     </div>
   )
