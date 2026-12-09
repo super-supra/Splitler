@@ -68,7 +68,7 @@ export function GroupPage({ id, expenseId }: { id: string; expenseId?: string })
     }
     return (
       <GroupContext.Provider value={{ actions, me: me?.id ?? null }}>
-        <ExpensePage key={expenseId} group={group} expenseId={expenseId} onDone={backToGroup} />
+        <ExpensePage key={expenseId} group={group} expenseId={expenseId} isAdmin={isAdmin} onDone={backToGroup} />
         {!me && <WhoAreYou group={group} onPick={pick} onAdd={async (name) => {
           const g = await actions.addMember(name)
           const added = g.members.find((m) => m.name.toLowerCase() === name.toLowerCase())

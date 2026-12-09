@@ -3,6 +3,7 @@
  * Add and Edit expense as a full page: amount and title, "Paid by [you] and split [equally]" opening
  * two bottom sheets, category chips, and Save plus the date pinned above the keyboard.
  * The save / split / delete logic is the same as the old ExpenseForm.
+ * Updated 9 Dec 2026: the date is a pill at the top; the group sits under Save (admins can tap it to switch group).
  */
 import { useEffect, useState } from 'react'
 import { CATEGORIES } from '../lib/categories'
@@ -10,6 +11,8 @@ import { currencySymbol, todayISO } from '../lib/format'
 import { formatMoney, fromMinor, toMinor } from '../lib/money'
 import { computeSplit } from '../lib/splits'
 import { toast } from '../lib/toast'
+import { api, type AdminGroup } from '../lib/api'
+import { navigate } from '../lib/route'
 import type { ExpenseInput } from '../lib/api'
 import type { Expense, Group, SplitType } from '../lib/types'
 import { useGroupCtx } from '../context'
@@ -40,27 +43,34 @@ function useKeyboardOffset() {
   return offset
 }
 
-function dateLabel(iso: string) {
-  if (iso === todayISO()) return 'Today'
+/** ["Today", "9 Dec"] for today, ["3 Dec", "2026"] for other days. */
+function dateParts(iso: string): [string, string] {
   const d = new Date(`${iso}T00:00:00`)
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+  if (Number.isNaN(d.getTime())) return [iso, '']
+  const dayMonth = d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+  return iso === todayISO() ? ['Today', dayMonth] : [dayMonth, String(d.getFullYear())]
 }
 
-export function ExpensePage({ group, expenseId, onDone }: {
-  group: Group; expenseId: string; onDone: () => void
+/** What's already typed, carried over when an admin moves a new expense to another group. */
+interface Carry { desc: string; amount: string; category: string; date: string }
+
+export function ExpensePage({ group, expenseId, isAdmin = false, onDone }: {
+  group: Group; expenseId: string; isAdmin?: boolean; onDone: () => void
 }) {
   const { actions, me } = useGroupCtx()
   const existing: Expense | undefined = expenseId === 'new' ? undefined : group.expenses.find((e) => e.id === expenseId)
   const [draft, setDraft] = useState<ExpenseInput | undefined>()
   const init: ExpenseInput | undefined = existing ?? draft
   const keyboard = useKeyboardOffset()
+  const [carry] = useState<Carry | undefined>(() =>
+    expenseId === 'new' ? (window.history.state as { carry?: Carry } | null)?.carry : undefined)
 
   const [busy, setBusy] = useState(false)
-  const [desc, setDesc] = useState(init?.description ?? '')
-  const [amount, setAmount] = useState(init ? fromMinor(init.amount) : '')
+  const [desc, setDesc] = useState(init?.description ?? carry?.desc ?? '')
+  const [amount, setAmount] = useState(init ? fromMinor(init.amount) : carry?.amount ?? '')
   const [payer, setPayer] = useState(init?.payerId || (me ?? group.members[0]?.id ?? ''))
-  const [date, setDate] = useState(init?.date ?? todayISO())
-  const [category, setCategory] = useState(init?.category ?? 'General')
+  const [date, setDate] = useState(init?.date ?? carry?.date ?? todayISO())
+  const [category, setCategory] = useState(init?.category ?? carry?.category ?? 'General')
   const [type, setType] = useState<SplitType>(init?.splitType ?? 'equal')
   const [included, setIncluded] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(group.members.map((m) => [m.id, init ? m.id in init.splitValues : true])))
@@ -70,8 +80,15 @@ export function ExpensePage({ group, expenseId, onDone }: {
       [id, init.splitType === 'exact' ? fromMinor(v) : String(v)]))
   })
   const [error, setError] = useState('')
-  const [sheet, setSheet] = useState<'payer' | 'split' | null>(null)
+  const [sheet, setSheet] = useState<'payer' | 'split' | 'group' | null>(null)
+  const [groups, setGroups] = useState<AdminGroup[] | null>(null)
   const [voice, setVoice] = useState(false)
+
+  // the admin's group list, fetched the first time the group picker opens
+  useEffect(() => {
+    if (sheet !== 'group' || groups !== null) return
+    api.adminGroups().then((r) => setGroups(r.groups)).catch(() => setGroups([]))
+  }, [sheet, groups])
 
   // the expense was opened by link but no longer exists (deleted elsewhere)
   if (expenseId !== 'new' && !existing) {
@@ -178,12 +195,20 @@ export function ExpensePage({ group, expenseId, onDone }: {
         <span className="size-10" aria-hidden />
       </header>
 
-      <div className="flex items-center justify-center gap-2 border-b border-dashed border-line px-4 pb-4">
-        <Avatar id={group.id} name={group.name} size="xs" className="!rounded-md" />
-        <span className="text-sm text-fg-2">{group.name} · {group.members.length} people</span>
+      <div className="mx-4 border-t border-dashed border-line" />
+      <div className="flex justify-center px-4 pt-4">
+        <label className="relative flex cursor-pointer items-center gap-2 rounded-full bg-surface-2 px-3 py-1.5 ring-1 ring-line hover:bg-surface-3">
+          <Icon name="calendar" size={16} className="text-fg-2" />
+          <span className="text-sm font-medium">{dateParts(date)[0]}</span>
+          <span className="text-sm text-muted">{dateParts(date)[1]}</span>
+          <Icon name="back" size={14} className="-rotate-90 text-muted" />
+          <input type="date" value={date} max={todayISO()} aria-label="Date"
+            onChange={(e) => e.target.value && setDate(e.target.value)}
+            className="absolute inset-0 cursor-pointer opacity-0" />
+        </label>
       </div>
 
-      <div className="px-4 pb-6 pt-7 text-center">
+      <div className="px-4 pb-6 pt-5 text-center">
         <AmountInput symbol={currencySymbol(group.currency)} value={amount} onChange={setAmount} autoFocus={!existing} />
         <input className="mt-2 w-full bg-transparent text-center text-lg font-medium outline-none placeholder:text-muted"
           placeholder="What was it for?" aria-label="What was it for?" value={desc} onChange={(e) => setDesc(e.target.value)} />
@@ -243,15 +268,49 @@ export function ExpensePage({ group, expenseId, onDone }: {
             {busy ? 'Saving…' : existing ? 'Save changes' : 'Save expense'}
           </Button>
         </div>
-        <label className={`relative flex cursor-pointer items-center gap-2 border-t border-line bg-surface px-4 pt-3 ${keyboard ? 'pb-3' : 'pb-[max(0.75rem,env(safe-area-inset-bottom))]'}`}>
-          <Icon name="calendar" size={18} className="text-fg-2" />
-          <span className="text-sm font-medium">{dateLabel(date)}</span>
-          <span className="text-xs text-muted">Change date</span>
-          <input type="date" value={date} max={todayISO()} aria-label="Date"
-            onChange={(e) => e.target.value && setDate(e.target.value)}
-            className="absolute inset-0 cursor-pointer opacity-0" />
-        </label>
+        {/* the group this expense goes into; admins adding a new expense can tap to move it to another group */}
+        {isAdmin && !existing ? (
+          <button type="button" onClick={() => setSheet('group')} aria-label={`Group: ${group.name}. Switch group`}
+            className={`flex w-full items-center justify-center gap-2 border-t border-line bg-surface px-4 pt-3 hover:bg-surface-2 ${keyboard ? 'pb-3' : 'pb-[max(0.75rem,env(safe-area-inset-bottom))]'}`}>
+            <Avatar id={group.id} name={group.name} size="xs" className="!rounded-md" />
+            <span className="text-sm text-fg-2">{group.name} · {group.members.length} people</span>
+          </button>
+        ) : (
+          <div className={`flex items-center justify-center gap-2 border-t border-line bg-surface px-4 pt-3 ${keyboard ? 'pb-3' : 'pb-[max(0.75rem,env(safe-area-inset-bottom))]'}`}>
+            <Avatar id={group.id} name={group.name} size="xs" className="!rounded-md" />
+            <span className="text-sm text-fg-2">{group.name} · {group.members.length} people</span>
+          </div>
+        )}
       </div>
+
+      {sheet === 'group' && (
+        <Modal title="Add to which group?" onClose={() => setSheet(null)}>
+          {(close) => groups === null ? (
+            <p className="py-6 text-center text-sm text-muted">Loading groups…</p>
+          ) : (
+            <ul className="overflow-hidden rounded-card bg-surface-2">
+              {groups.map((g) => (
+                <li key={g.id} className="border-b border-dashed border-line last:border-0">
+                  <button type="button" aria-pressed={g.id === group.id}
+                    onClick={() => {
+                      if (g.id === group.id) return close()
+                      // paid by and the split reset in the new group (different people); what's typed comes along
+                      navigate(`/g/${g.id}/expense/new`, { carry: { desc, amount, category, date } satisfies Carry })
+                    }}
+                    className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface-3">
+                    <Avatar id={g.id} name={g.name} size="sm" className="!rounded-control" />
+                    <span className="min-w-0 flex-1">
+                      <span className={`block truncate text-[15px] ${g.id === group.id ? 'font-medium' : ''}`}>{g.name}</span>
+                      <span className="block text-xs text-muted">{g.people} people</span>
+                    </span>
+                    {g.id === group.id && <Icon name="check" size={18} strokeWidth={2} className="text-accent" />}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Modal>
+      )}
 
       {sheet === 'payer' && (
         <Modal title="Paid by" onClose={() => setSheet(null)}>
